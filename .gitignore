@@ -1,0 +1,32 @@
+# Keep the first GitHub version focused on architecture and reusable code.
+# By default, ignore top-level experiment folders and local artifacts.
+/*
+
+# Root files to publish
+!/.gitignore
+!/README.md
+
+# Shared reusable resources
+!/scripts/
+!/scripts/**
+!/plate_formations/
+!/plate_formations/**
+
+# One example experiment folder
+!/EE2.20.1/
+!/EE2.20.1/**
+
+# Raw data and generated analysis outputs
+**/data/
+**/data2/
+**/*.asc
+**/*.csv
+**/*.png
+**/*.xlsx
+**/Thumbs.db
+**/.DS_Store
+
+# Python and notebook caches
+**/__pycache__/
+**/*.py[cod]
+**/.ipynb_checkpoints/

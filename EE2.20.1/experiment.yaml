@@ -1,0 +1,20 @@
+id: EE2.20.1
+
+data_dir: data
+samples_file: samples.txt
+layout: ../plate_formations/plate_8s.txt
+
+plates:
+  plate1: plate1
+  plate2: plate2
+
+processing:
+  output: results/processed_od.csv
+  min_timepoint: 1
+  filtered_output: results/processed_od_timept_gt_1.csv
+
+figures:
+  output_dir: figures
+  sample_grids: true
+  raw_well_grids: true
+  sample_grids_base: sample_grids_filtered.png

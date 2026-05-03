@@ -5,6 +5,7 @@
 # Root files to publish
 !/.gitignore
 !/README.md
+!/pyproject.toml
 
 # Shared reusable resources
 !/scripts/

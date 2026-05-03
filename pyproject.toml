@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mist-ecoli-experiments"
+version = "0.1.0"
+description = "Metadata-driven OD growth-curve analysis utilities for MIST E. coli experiments."
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib",
+    "pandas",
+    "pyyaml",
+    "scikit-learn",
+    "scipy",
+    "seaborn",
+]
+
+[project.scripts]
+mist-ecoli-run = "scripts.run_experiment:main"
+
+[tool.setuptools.packages.find]
+include = ["scripts*"]

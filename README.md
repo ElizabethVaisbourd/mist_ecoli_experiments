@@ -2,7 +2,7 @@
 
 This repository contains OD growth-curve analysis utilities for MIST E. coli experiments. The current architecture keeps reusable analysis code in `scripts/`, shared plate layouts in `plate_formations/`, and individual experiment folders for raw inputs, sample names, notebooks, and generated outputs.
 
-For the first GitHub version, raw plate-reader data and generated outputs are intentionally ignored. The repository should contain the shared scripts, plate layout files, this README, and `EE2.20.1` as one example experiment folder.
+For the first GitHub version, raw plate-reader data and generated outputs are intentionally ignored. The repository should contain the shared scripts, plate layout files, this README, packaging metadata, and `EE2.20.1` as one example experiment folder.
 
 ## Repository Layout
 
@@ -10,6 +10,7 @@ For the first GitHub version, raw plate-reader data and generated outputs are in
 .
 ├── README.md
 ├── .gitignore
+├── pyproject.toml
 ├── plate_formations/
 │   └── plate_*.txt
 ├── scripts/
@@ -17,8 +18,10 @@ For the first GitHub version, raw plate-reader data and generated outputs are in
 │   ├── o2_plot_sample_grids.py
 │   ├── o3_exclude_outliers.py
 │   ├── o4_plot_growth.py
-│   └── o5_cluster_growth.py
+│   ├── o5_cluster_growth.py
+│   └── run_experiment.py
 └── EE2.20.1/
+    ├── experiment.yaml
     ├── samples.txt
     └── analyze_2201.ipynb
 ```
@@ -26,6 +29,47 @@ For the first GitHub version, raw plate-reader data and generated outputs are in
 Ignored files include experiment `data/` folders, `.asc` raw files, processed `.csv` files, generated `.png` figures, Excel helper files, OS files such as `Thumbs.db`, and Python cache folders.
 
 ## Shared Inputs
+
+### `experiment.yaml`
+
+Each experiment can be run from a small metadata file. This file stores the experiment-specific values that were previously copied into each notebook: raw data location, sample-name file, plate layout, plate-condition mapping, filtering threshold, and figure options.
+
+Example:
+
+```yaml
+id: EE2.20.1
+
+data_dir: data
+samples_file: samples.txt
+layout: ../plate_formations/plate_8s.txt
+
+plates:
+  plate1: plate1
+  plate2: plate2
+
+processing:
+  output: results/processed_od.csv
+  min_timepoint: 1
+  filtered_output: results/processed_od_timept_gt_1.csv
+
+figures:
+  output_dir: figures
+  sample_grids: true
+  raw_well_grids: true
+  sample_grids_base: sample_grids_filtered.png
+```
+
+Run an experiment with:
+
+```bash
+python scripts/run_experiment.py EE2.20.1
+```
+
+If the package is installed in editable mode, the same runner is available as:
+
+```bash
+mist-ecoli-run EE2.20.1
+```
 
 ### `plate_formations/`
 
@@ -54,6 +98,23 @@ sample_d
 ```
 
 ## Scripts
+
+### `scripts/run_experiment.py`
+
+Runs the standard analysis pipeline from an experiment metadata file.
+
+Main behavior:
+
+- reads `experiment.yaml`
+- processes raw `.asc` files into `results/processed_od.csv`
+- filters early timepoints when `processing.min_timepoint` is set
+- writes sample-grid and raw-well-grid figures into `figures/`
+
+Example command:
+
+```bash
+python scripts/run_experiment.py EE2.20.1
+```
 
 ### `scripts/o1_process_od.py`
 
@@ -139,19 +200,24 @@ python scripts/o5_cluster_growth.py EE2.20.1/processed_od.csv clustering.png 4
 
 ## Typical Analysis Flow
 
-1. Add raw `.asc` files to an experiment's `data/` folder.
-2. Add or update the experiment's `samples.txt`.
-3. Choose the correct layout file from `plate_formations/`.
-4. Run `o1_process_od.py` to create `processed_od.csv`.
-5. Optionally filter early timepoints or remove outlier wells.
-6. Run plotting scripts to inspect growth curves and sample-level behavior.
+1. Add raw `.asc` files to an experiment's ignored `data/` folder.
+2. Add or update the experiment's tracked `samples.txt`.
+3. Add or update the experiment's tracked `experiment.yaml`.
+4. Run `python scripts/run_experiment.py <experiment_folder>`.
+5. Inspect ignored outputs in `results/` and `figures/`.
 
-## Planned Architecture Direction
+## Package Usage
 
-The next improvement should be to add one small metadata file per experiment, for example `experiment.yaml`, containing the layout file, plate-condition mapping, and filtering threshold. A future runner script could then process an experiment with a single command such as:
+The repository includes a minimal `pyproject.toml` so the shared code can be installed as an editable local package:
 
 ```bash
-python scripts/run_experiment.py EE2.20.1
+pip install -e .
 ```
 
-That would reduce notebook repetition while keeping the current folder-per-experiment organization.
+After installation, use:
+
+```bash
+mist-ecoli-run EE2.20.1
+```
+
+The existing scripts remain directly runnable with `python scripts/<script>.py ...`.

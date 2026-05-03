@@ -130,7 +130,6 @@ def load_layout_mapping(layout_txt, names_txt=None, sample_names=None):
 
 
 def process_all_plates(data_folder, layout_path, names_txt, output_filename, plate_mapping):
-    all_data = []
     file_pattern = os.path.join(data_folder, "*.asc")
     files = sorted(glob.glob(file_pattern))
 
@@ -232,7 +231,11 @@ def process_all_plates(data_folder, layout_path, names_txt, output_filename, pla
 
     master_df = master_df.sort_values(by=['plate', 'well', 'timept'])
     master_df = master_df.drop(columns=['dt_obj'])
-    
+
+    output_dir = os.path.dirname(os.path.abspath(output_filename))
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+
     master_df.to_csv(output_filename, index=False)
     print(f"Success! Processed {len(files)} files into {output_filename}")
 
@@ -247,20 +250,4 @@ if __name__ == "__main__":
             if ":" in arg:
                 p, c = arg.split(":", 1)
                 cli_mappings[p] = c
-        
-        process_all_plates(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], cli_mappings)
-
-
-if __name__ == "__main__":
-    # Command line check: need data, layout, names, output, plus mapping pairs
-    if len(sys.argv) < 6:
-        print("Usage: python 01_process_od.py <folder> <layout> <names> <output> plate1:cond1 plate2:cond2 ...")
-    else:
-        # Parse the plate mappings (e.g. plate1:-kan plate2:+kan)
-        cli_mappings = {}
-        for arg in sys.argv[5:]:
-            if ":" in arg:
-                p, c = arg.split(":", 1)
-                cli_mappings[p] = c
-        
         process_all_plates(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], cli_mappings)

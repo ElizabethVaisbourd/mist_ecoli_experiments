@@ -81,14 +81,14 @@ def plot_raw_well_grids_by_plate(input_csv, output_dir=None, ncols=None):
             sns.despine(ax=ax)
             ax.set_xlim(0, plate_data['time'].max() + 1)
             # set min to y axis:
-            ax.set_ylim(bottom=0)
+            ax.set_ylim(bottom=4e-2)
 
-            # ax.set_yscale('log')
+            ax.set_yscale('log')
             # ax.set_ylim(4e-2, 1.5)
 
         plt.tight_layout()
         out_path = os.path.join(output_dir, f"grid_raw_data_{plate}.png")
-        fig.savefig(out_path, dpi=150, bbox_inches='tight')
+        fig.savefig(out_path, dpi=300, bbox_inches='tight')
         plt.close(fig)
         print(f"Saved: {out_path}")
 

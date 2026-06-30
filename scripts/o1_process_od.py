@@ -51,7 +51,7 @@ def _get_layout_sample_count(layout_txt):
     return int(positive_values.max())
 
 
-def _resolve_plate_sample_names(names_txt, plate_ids, layout_txt):
+def _resolve_plate_sample_names(names_txt, plate_ids, layout_txt, plate_order=None):
     sample_lines = _read_sample_lines(names_txt)
     shared_lines, plate_blocks = _parse_sample_blocks(sample_lines)
     layout_sample_count = _get_layout_sample_count(layout_txt)
@@ -81,7 +81,7 @@ def _resolve_plate_sample_names(names_txt, plate_ids, layout_txt):
             resolved[plate_id] = shared_lines
         return resolved
 
-    sorted_plate_ids = sorted(plate_ids, key=_plate_sort_key)
+    sorted_plate_ids = plate_order if plate_order is not None else sorted(plate_ids, key=_plate_sort_key)
     expected_total = len(sorted_plate_ids) * layout_sample_count
     if len(shared_lines) != expected_total:
         raise ValueError(
@@ -152,7 +152,8 @@ def process_all_plates(data_folder, layout_path, names_txt, output_filename, pla
         if plate_id not in plate_ids:
             plate_ids.append(plate_id)
 
-    plate_sample_names = _resolve_plate_sample_names(names_txt, plate_ids, layout_path)
+    plate_sample_names = _resolve_plate_sample_names(names_txt, plate_ids, layout_path,
+                                                      plate_order=list(plate_mapping.keys()))
     temp_rows = []
 
     for file_path in files:
